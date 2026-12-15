@@ -1,0 +1,119 @@
+@page "/overblik"
+@using System.Globalization
+
+<div class="app">
+    <header>
+        <div class="identity">
+            <span class="avatar" aria-label="Demoprofil" role="img">DP</span>
+            <h1><a class="brand" href="/overblik" aria-label="Kiddoview – gå til i dag">Kiddoview</a></h1>
+        </div>
+        <div class="header-actions">
+            <span class="demo">Eksempeldata</span>
+            <details class="menu">
+                <summary class="menu-toggle" aria-label="Hovedmenu"><OverviewIcon Name="menu" /></summary>
+                <nav class="primary-nav" aria-label="Hovednavigation">
+                    <a href="/overblik" aria-current="page">Overblik</a>
+                    <a class="logout" href="/">Log ud af demo</a>
+                </nav>
+            </details>
+        </div>
+    </header>
+
+    <nav class="switch" aria-label="Overblikkets visning">
+        <a href="@ViewLink(false, Selected)" aria-current="@(!IsWeek ? "page" : null)">Dag</a>
+        <a href="@ViewLink(true, Selected)" aria-current="@(IsWeek ? "page" : null)">Uge</a>
+    </nav>
+    <nav class="pager" aria-label="Skift dato">
+        <a href="@ViewLink(IsWeek, Selected.AddDays(IsWeek ? -7 : -1))"
+           aria-label="@(IsWeek ? "Forrige uge" : "Forrige dag")">‹</a>
+        <div class="date">
+            <h2>@DateHeading</h2>
+            <div class="date-meta">@(IsWeek ? WeekRange : Selected == SchoolDemo.Today ? "I dag" : "")</div>
+        </div>
+        <a href="@ViewLink(IsWeek, Selected.AddDays(IsWeek ? 7 : 1))"
+           aria-label="@(IsWeek ? "Næste uge" : "Næste dag")">›</a>
+    </nav>
+
+    <main>
+        @if (IsWeek)
+        {
+            @for (var offset = 0; offset < 7; offset++)
+            {
+                var date = Monday.AddDays(offset);
+                var day = SchoolDemo.GetDay(date);
+                <a class="week-day @(date == SchoolDemo.Today ? "current" : null)" href="@ViewLink(false, date)">
+                    <span class="stamp" aria-hidden="true">@date.ToString("ddd", Danish)<b>@date.Day</b></span>
+                    <span>
+                        <strong>@Capitalize(date.ToString("dddd", Danish))</strong>
+                        <span class="source">@WeekSummary(day)</span>
+                    </span>
+                    <span class="arrow" aria-hidden="true">›</span>
+                </a>
+            }
+        }
+        else
+        {
+            var day = SchoolDemo.GetDay(Selected);
+            <section class="card">
+                <div class="card-heading">
+                    <h3><OverviewIcon Name="schedule" />Skema</h3>
+                    @if (Selected == SchoolDemo.Today)
+                    {
+                        <span class="source">Demotid kl. @SchoolDemo.Now.ToString("HH.mm", Danish)</span>
+                    }
+                </div>
+                @if (day.Schedule.Length == 0)
+                {
+                    <p class="empty">Ingen fag i skemaet</p>
+                }
+                @foreach (var lesson in day.Schedule)
+                {
+                    <div class="entry schedule-entry">
+                        <span class="slot"><time datetime="@lesson.Start.ToString("HH:mm", CultureInfo.InvariantCulture)">@lesson.Start.ToString("HH.mm", Danish)</time>–<time datetime="@lesson.End.ToString("HH:mm", CultureInfo.InvariantCulture)">@lesson.End.ToString("HH.mm", Danish)</time></span>
+                        <strong class="subject"><OverviewIcon Name="@lesson.Subject" />@lesson.Subject</strong>
+                        @if (Selected == SchoolDemo.Today)
+                        {
+                            var progress = lesson.ProgressAt(SchoolDemo.Now);
+                            var state = SchoolDemo.Now < lesson.Start ? "future" : SchoolDemo.Now >= lesson.End ? "done" : "active";
+                            <progress class="lesson-progress" max="100" value="@progress" data-state="@state"
+                                      aria-label="@lesson.Subject"></progress>
+                        }
+                    </div>
+                }
+            </section>
+            <NotesCard Title="Hjemmearbejde" Type="lessons" EmptyMessage="Ingen lektier eller forberedelse fundet" Notes="day.Homework" />
+            <NotesCard Title="Vær opmærksom på" Type="obs" EmptyMessage="Ingen opmærksomhedspunkter fundet" Notes="day.Notices" />
+        }
+    </main>
+    <footer>Demodato @SchoolDemo.Today.ToString("d. MMMM yyyy", Danish)</footer>
+</div>
+
+@code {
+    private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
+
+    [SupplyParameterFromQuery(Name = "dato")] public string? Date { get; set; }
+    [SupplyParameterFromQuery(Name = "visning")] public string? View { get; set; }
+
+    private DateOnly Selected => DateOnly.TryParseExact(Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+        && date.Year is > 1 and < 9999 ? date : SchoolDemo.Today;
+    private bool IsWeek => View == "uge";
+    private DateOnly Monday => Selected.AddDays(-(((int)Selected.DayOfWeek + 6) % 7));
+    private string DateHeading => IsWeek
+        ? $"Uge {ISOWeek.GetWeekOfYear(Monday.ToDateTime(TimeOnly.MinValue))}"
+        : Capitalize(Selected.ToString("dddd d. MMMM", Danish));
+    private string WeekRange => $"{Monday.ToString("d. MMM", Danish)} – {Monday.AddDays(6).ToString("d. MMM yyyy", Danish)}";
+
+    private static string ViewLink(bool week, DateOnly date) =>
+        $"/overblik?visning={(week ? "uge" : "dag")}&dato={date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
+
+    private static string Capitalize(string text) => char.ToUpper(text[0], Danish) + text[1..];
+
+    private static string WeekSummary(SchoolDay day)
+    {
+        var parts = new List<string>();
+        if (day.Schedule.Length > 0) parts.Add(string.Join(", ", day.Schedule.Select(lesson => lesson.Subject)));
+        if (day.Homework.Length > 0) parts.Add(string.Join(", ", day.Homework.Select(note => note.Text)));
+        if (day.Notices.Length > 0) parts.Add(string.Join(", ", day.Notices.Select(note => note.Text)));
+        return parts.Count == 0 ? "Ingen oplysninger" : string.Join(" · ", parts);
+    }
+}
