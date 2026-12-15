@@ -2,6 +2,27 @@
 
 Kiddoview er en mobilvenlig og responsiv web applikation. Aula er den officielle tjeneste, som leverer oplysninger om skoledagen. Projektet starter med én forælder, ét barn og syntetiske data.
 
+## Kør appen lokalt
+
+Installér [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Kør derefter fra repoets rod.
+
+```powershell
+dotnet run --project src/Kiddoview -- --urls http://localhost:5080
+```
+
+Åbn [localhost:5080](http://localhost:5080) i browseren. Du skal se Kiddoview og den syntetiske elev Alma Demo. Stop appen med `Ctrl+C`.
+
+## Byg og test
+
+Kør disse kommandoer fra repoets rod i PowerShell 7 (`pwsh`). GitHub Actions kører de samme checks ved en pull request.
+
+```powershell
+dotnet build src/Kiddoview --configuration Release
+./tests/Test-AppShell.ps1
+```
+
+Testen starter den byggede app, henter forsiden over HTTP og kontrollerer, at den viser Kiddoview og de syntetiske demodata.
+
 ## Dokumenter
 
 | Fil                                     | Formål                                              |     |

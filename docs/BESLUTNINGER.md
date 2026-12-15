@@ -13,5 +13,6 @@
 | B07 | Foreslået | Microsoft Foundry til svar. Start med enkel søgning og syntetiske evalueringscases, før der tilføjes en dedikeret søgetjeneste. |
 | B08 | Åben | Retention, sletning og passende modelbehandling for faktiske skoledata og samtaler. Afklares før personlig drift. |
 | B09 | Foreslået | Lokalt og CI først. DEV til syntetiske demonstrationer. TEST etableres ved behov. PROD bruger en godkendt release og særskilte identiteter. |
+| B10 | Valgt | 2026-12-05 · Appskallen bruger .NET 10 LTS og Blazor med serverrendering. CI bygger appen og tester den gennem en lokal HTTP-forespørgsel. Se [issue #1](https://github.com/hflemberg/kiddoview/issues/1). |
 
 Ved ændring tilføjes dato, beslutning, kort begrundelse og link til issue eller PR. Opdatér samtidig de krav og arkitekturafsnit, ændringen berører.
