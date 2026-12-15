@@ -1,0 +1,25 @@
+<section class="card @Type">
+    <div class="card-heading">
+        <h3><OverviewIcon Name="@Type" />@Title</h3>
+    </div>
+    @if (Notes.Length == 0)
+    {
+        <p class="empty">@EmptyMessage</p>
+    }
+    @foreach (var note in Notes)
+    {
+        <div class="entry">
+            <div>
+                <strong>@note.Text</strong>
+                <p class="source">@note.Source</p>
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Type { get; set; } = "";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string EmptyMessage { get; set; } = "";
+    [Parameter, EditorRequired] public SchoolNote[] Notes { get; set; } = [];
+}

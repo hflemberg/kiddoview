@@ -5,5 +5,6 @@ builder.Services.AddRazorComponents();
 
 var app = builder.Build();
 app.UseAntiforgery();
+app.UseStaticFiles();
 app.MapRazorComponents<App>();
 app.Run();

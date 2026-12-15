@@ -10,7 +10,7 @@ Installér [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Kø
 dotnet run --project src/Kiddoview -- --urls http://localhost:5080
 ```
 
-Åbn [localhost:5080](http://localhost:5080) i browseren. Du skal se Kiddoview og den syntetiske elev Alma Demo. Stop appen med `Ctrl+C`.
+Åbn [localhost:5080](http://localhost:5080) i browseren, og vælg **Simulér MitID-login**. Skift mellem **Dag** og **Uge**, og vælg en dato fra ugen. Tryk på **Kiddoview** i topbjælken for at vende tilbage til demodagen, mandag den 7. december 2026 kl. 09.22. Stop appen med `Ctrl+C`.
 
 ## Byg og test
 
@@ -21,7 +21,7 @@ dotnet build src/Kiddoview --configuration Release
 ./tests/Test-AppShell.ps1
 ```
 
-Testen starter den byggede app, henter forsiden over HTTP og kontrollerer, at den viser Kiddoview og de syntetiske demodata.
+Testen starter den byggede app og kontrollerer login, styles, dags- og ugevisning, navigation og progression via HTTP.
 
 ## Dokumenter
 

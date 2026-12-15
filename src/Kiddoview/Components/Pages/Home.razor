@@ -1,10 +1,11 @@
 @page "/"
 
-<main>
-    <h1>Kiddoview</h1>
-    <p>Lokal demo med syntetiske data</p>
-    <dl>
-        <dt>Elev</dt>
-        <dd>Alma Demo</dd>
-    </dl>
+<main class="app login-shell">
+    <section class="login-card" aria-labelledby="login-title">
+        <span class="login-mark"><OverviewIcon Name="lock" /></span>
+        <h1 id="login-title">Kiddoview</h1>
+        <p>Log ind for at åbne dit skoleoverblik.</p>
+        <a class="login-button" href="/overblik" aria-describedby="login-note">Simulér MitID-login</a>
+        <p class="login-note" id="login-note">Lokal demo med eksempeldata.</p>
+    </section>
 </main>
